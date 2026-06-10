@@ -1,0 +1,16 @@
+# Installed by install.sh ({{REPO}} and {{USER}} are substituted).
+[Unit]
+Description=Cadence anchor — haptic executive function
+After=network-online.target bluetooth.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User={{USER}}
+WorkingDirectory={{REPO}}/anchor
+ExecStart={{REPO}}/anchor/.venv/bin/python -m cadence run
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

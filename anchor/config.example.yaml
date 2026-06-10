@@ -1,0 +1,76 @@
+# Cadence configuration. Copy to config.yaml and edit.
+# Anything here can be overridden by env vars: CADENCE_SIM=1 is the big one.
+
+sim: false                 # true = print all hardware channels instead of driving them
+timezone: America/Phoenix
+quiet_hours: ["23:00", "06:30"]   # only DRIFT escalations may break quiet hours
+
+bus:
+  kind: local              # local | mqtt
+  mqtt_host: localhost
+  mqtt_port: 1883
+
+wrist:
+  enabled: true
+  ble_name: CadencePulse   # or pin the MAC below
+  ble_mac: ""              # e.g. "A0:B1:C2:D3:E4:F5"
+  rssi_desk_threshold: -65 # stronger than this = "at desk"
+
+desk:
+  haptics_i2c_addr: 0x5A   # DRV2605L default
+  led_count: 12
+  encoder_pins: [17, 27]   # GPIO BCM
+  button_pin: 22
+  ptt_seconds_max: 15
+
+audio:
+  earcons_dir: assets/earcons
+  piper_voice: en_US-lessac-medium   # piper model name; see Piper docs
+  stt_model: small                   # faster-whisper size: tiny/base/small
+  mic_device: default                # arecord -L to list
+
+# Lead times (minutes before T0) for each ramp stage, per event class.
+ramps:
+  meeting:   { horizon: 10, approach: 5, brink: 1 }
+  task:      { horizon: 5,  approach: 2, brink: 1 }
+  leave:     { horizon: 20, approach: 10, brink: 3 }   # anchored to DEPARTURE time
+drift:
+  ack_window_s: 60         # silence after CUT before DRIFT starts
+  interval_s: 75
+  escalate_after: 2        # unacked DRIFTs before cross-body escalation
+  five_more_minutes: 5
+
+# Fixed travel lead times per named location (keeps v1 fully local).
+locations:
+  gym: 15
+  office: 25
+
+presence:
+  phone_ip: ""             # phone's DHCP-reserved IP for ARP presence, e.g. 192.168.1.42
+  phone_mac: ""            # or its MAC
+  poll_s: 30
+
+calendar:
+  provider: gcal           # gcal | fixture
+  fixture: fixtures/sim_calendar.yaml
+  day_start: "08:00"       # scheduling window for the agent's gap-fill
+  day_end: "22:00"
+
+agent:
+  trust_promote_after: 5   # consecutive clean approvals -> autonomy L1
+  atom_max_minutes: 25
+  decompose_depth: 3
+  energy_seed: dolphin     # dolphin | lark | owl — initial curve, then learned from ack latency
+
+llm:
+  provider: ollama         # ollama | anthropic | none
+  ollama_url: http://localhost:11434
+  ollama_model: qwen2.5:7b
+  # Cloud decomposition is OPT-IN and used for text only; audio never leaves the device.
+  # Set ANTHROPIC_API_KEY in the environment to enable. Current model strings:
+  # https://docs.claude.com/en/api/overview
+  anthropic_model: claude-sonnet-4-6
+
+console:
+  host: 0.0.0.0
+  port: 8765

@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cadence · console</title>
+<style>
+  /* Instrument panel, not a website. Serves offline on the Pi: system mono
+     only, warm charcoal (lamp-lit desk, not OLED black), one amber needle. */
+  :root{
+    --bg:#16130e; --panel:#1e1a13; --line:#2e2920;
+    --ink:#e9e2d2; --dim:#8d8576;
+    --amber:#f2a33c; --teal:#3aa79b; --violet:#8a6fb8;
+  }
+  *{box-sizing:border-box;margin:0}
+  body{
+    background:var(--bg); color:var(--ink);
+    font:14px/1.55 ui-monospace,'Cascadia Mono','JetBrains Mono',Menlo,Consolas,monospace;
+    max-width:880px; margin:0 auto; padding:40px 20px 80px;
+  }
+  header{display:flex; justify-content:space-between; align-items:baseline;
+    border-bottom:1px solid var(--line); padding-bottom:14px; margin-bottom:36px}
+  .wordmark{letter-spacing:.42em; font-weight:700}
+  .wordmark .tick{color:var(--amber)}
+  header time{color:var(--dim); font-size:12px}
+  .eyebrow{color:var(--dim); font-size:11px; letter-spacing:.22em;
+    text-transform:uppercase; margin:0 0 14px}
+  section{margin-bottom:48px}
+
+  /* approval queue */
+  .card{background:var(--panel); border:1px solid var(--line);
+    border-left:2px solid var(--amber); padding:14px 16px; margin-bottom:10px;
+    display:flex; gap:16px; align-items:center; flex-wrap:wrap}
+  .card .meta{flex:1; min-width:220px}
+  .card .playbook{color:var(--dim); font-size:11px; letter-spacing:.12em;
+    text-transform:uppercase}
+  .card form{display:inline}
+  button{
+    font:inherit; font-size:12px; letter-spacing:.08em; cursor:pointer;
+    background:none; border:1px solid var(--line); color:var(--dim);
+    padding:7px 14px;
+  }
+  button.approve{border-color:var(--amber); color:var(--amber)}
+  button.approve:hover{background:var(--amber); color:var(--bg)}
+  button.reject:hover{border-color:var(--ink); color:var(--ink)}
+  button:focus-visible{outline:2px solid var(--teal); outline-offset:2px}
+  .empty{color:var(--dim); border:1px dashed var(--line); padding:22px 16px}
+
+  /* trust ladder */
+  table{width:100%; border-collapse:collapse}
+  td,th{padding:8px 10px 8px 0; text-align:left; border-bottom:1px solid var(--line)}
+  th{color:var(--dim); font-weight:400; font-size:11px;
+    letter-spacing:.22em; text-transform:uppercase}
+  .lvl{color:var(--teal)} .lvl0{color:var(--dim)}
+  .dots span{color:var(--line)} .dots .on{color:var(--amber)}
+
+  /* grammar reference: the strip IS the data */
+  .sig{display:grid; grid-template-columns:96px 1fr; gap:4px 18px;
+    padding:13px 0; border-bottom:1px solid var(--line); align-items:center}
+  .sig b{letter-spacing:.14em}
+  .strip{display:flex; align-items:center; gap:0; height:14px}
+  .strip i{display:block; height:14px; background:var(--teal)}
+  .strip s{display:block; height:2px; background:var(--line); text-decoration:none}
+  .sig .where{grid-column:1} .sig .meaning{grid-column:2; color:var(--dim); font-size:12px}
+  .where{color:var(--dim); font-size:11px; letter-spacing:.18em; text-transform:uppercase}
+
+  @media (max-width:560px){ .sig{grid-template-columns:1fr} .sig .meaning{grid-column:1} }
+  @media (prefers-reduced-motion: no-preference){
+    .card{transition:border-color .15s ease}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="wordmark">CADENCE<span class="tick">·</span>CONSOLE</div>
+  <time>local · trust decisions live here, daily use doesn't</time>
+</header>
+
+<section>
+  <p class="eyebrow">Waiting on you — {{ proposals|length }}</p>
+  {% if proposals %}
+    {% for p in proposals %}
+    <div class="card">
+      <div class="meta">
+        <div class="playbook">{{ p.playbook }}</div>
+        <div>{{ p.summary }}</div>
+      </div>
+      <form method="post" action="/approve/{{ p.id }}"><button class="approve">Approve</button></form>
+      <form method="post" action="/reject/{{ p.id }}"><button class="reject">Reject</button></form>
+    </div>
+    {% endfor %}
+  {% else %}
+    <div class="empty">Queue is clear. The agent has nothing to ask.</div>
+  {% endif %}
+</section>
+
+<section>
+  <p class="eyebrow">Trust ladder · {{ ladder|length }} playbooks</p>
+  <table>
+    <tr><th>Playbook</th><th>Level</th><th>Clean streak</th></tr>
+    {% for row in ladder %}
+    <tr>
+      <td>{{ row.playbook }}</td>
+      <td class="lvl{{ row.level }}">L{{ row.level }}{% if row.level == 1 %} · auto{% else %} · proposes{% endif %}</td>
+      <td class="dots">
+        {% for i in range(row.target) %}<span {% if i < row.streak %}class="on"{% endif %}>●</span>{% endfor %}
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+</section>
+
+<section>
+  <p class="eyebrow">The grammar · what each pattern means</p>
+  {% for s in signals %}
+  <div class="sig">
+    <b>{{ s.name }}</b>
+    <div class="strip">
+      {% for step in s.wrist %}{% if step.kind == 'fx' %}<i style="width:{{ step.w }}px"></i>{% else %}<s style="width:{{ step.w }}px"></s>{% endif %}{% endfor %}
+      {% if not s.wrist %}<span class="where">desk only</span>{% endif %}
+    </div>
+    <span class="where">{% if s.wrist and s.desk %}wrist + desk{% elif s.wrist %}wrist{% else %}desk{% endif %}</span>
+    <span class="meaning">{{ s.meaning }}</span>
+  </div>
+  {% endfor %}
+</section>
+</body>
+</html>

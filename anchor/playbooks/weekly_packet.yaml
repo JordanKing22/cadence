@@ -1,0 +1,7 @@
+# Sunday 18:00 — the review nudge with the week's open-loop count.
+id: weekly_packet
+trigger: "0 18 * * 0"
+autonomy: 0
+steps:
+  - fetch: stats
+  - say: "Weekly review time. {open} open atoms, {pending} decisions waiting on the console."

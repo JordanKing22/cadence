@@ -1,0 +1,10 @@
+# 06:00 weekdays. Buffers are routine (earns auto); declining a meeting is
+# consequential and stays a proposal forever (routine=False in the rule).
+id: calendar_triage
+trigger: "0 6 * * 1-5"
+autonomy: 0
+steps:
+  - fetch: gcal.today
+  - rule: insert_buffers
+  - rule: flag_overload
+  - emit: brief.note

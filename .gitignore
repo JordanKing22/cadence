@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+dist/
+build/
+
+# Cadence runtime state & secrets
+anchor/config.yaml
+anchor/cadence.db
+anchor/*.db
+anchor/client_secret.json
+anchor/token.json
+anchor/assets/earcons/*.wav
+.env
+
+# PlatformIO
+firmware/**/.pio/
+firmware/**/.vscode/
+
+# OS / editor
+.DS_Store
+*.swp
+.idea/

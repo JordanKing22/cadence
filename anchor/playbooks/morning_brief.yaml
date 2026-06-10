@@ -1,0 +1,8 @@
+# Spoken plan at 07:05 weekdays — anchors the 7 AM wake. Starts trusted (L1):
+# a report can't damage anything, so it never needed to ask.
+id: morning_brief
+trigger: "5 7 * * 1-5"
+autonomy: 1
+steps:
+  - fetch: stats
+  - brief: speak

@@ -1,0 +1,6 @@
+# Fake day used when calendar.provider: fixture (and in --sim runs).
+events:
+  - { title: "Standup",                 start: "09:00", end: "09:15", kind: meeting, location: "Teams" }
+  - { title: "Segment pipeline review", start: "11:00", end: "11:45", kind: meeting }
+  - { title: "Deep work: decompose backlog", start: "11:45", end: "12:10", kind: task }
+  - { title: "Gym",                     start: "17:30", end: "18:30", kind: leave, location: gym }

@@ -1,0 +1,7 @@
+# Nightly: tasks untouched > 7 days get proposed for the drop pile.
+id: stale_sweep
+trigger: "30 21 * * *"
+autonomy: 0
+steps:
+  - rule: defer_stale
+  - emit: brief.note

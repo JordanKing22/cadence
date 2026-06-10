@@ -1,0 +1,8 @@
+# Governs the trust level for scheduling freshly-decomposed captures.
+# The decomposition itself happens on capture (agent/__init__.py); this
+# playbook's ladder decides whether the resulting blocks auto-apply.
+id: decompose_inbox
+trigger: on_capture
+autonomy: 0
+steps:
+  - rule: schedule_atoms

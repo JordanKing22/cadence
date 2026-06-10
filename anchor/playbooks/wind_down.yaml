@@ -1,0 +1,8 @@
+# 22:30 — descending ramp toward the 7 AM wake target. Trusted from day one.
+id: wind_down
+trigger: "30 22 * * *"
+autonomy: 1
+steps:
+  - fetch: stats
+  - signal: WRAP
+  - say: "Closing the day. {open} open atoms are parked — they keep till morning."
